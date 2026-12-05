@@ -441,3 +441,340 @@
   }
   requestAnimationFrame(frame);
 })();
+
+(function(){
+  // turn the data-star polygons into sticker bursts
+  [].forEach.call(document.querySelectorAll('polygon[data-star]'),function(p){
+    var a=p.getAttribute('data-star').split(',').map(Number), pts=[];
+    for(var i=0;i<a[4]*2;i++){
+      var r=i%2?a[3]:a[2], t=Math.PI*i/a[4]-Math.PI/2;
+      pts.push((a[0]+r*Math.cos(t)).toFixed(1)+','+(a[1]+r*Math.sin(t)).toFixed(1));
+    }
+    p.setAttribute('points',pts.join(' '));
+  });
+
+  var deck=document.getElementById('deck');
+  if(!deck) return;
+  var cards=[].slice.call(deck.querySelectorAll('.tcard')), N=cards.length;
+  var ballEl=document.getElementById('dball'), bar=document.getElementById('dwellBar');
+  var cnt=document.getElementById('cnt'), live=document.getElementById('deckLive');
+  var reduce=!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var DWELL=2600;
+  var TITLES=['Age 13','Football','Goalkeeper',"Favourite food, McDonald's"];
+
+  /* ---------- little footballers ---------- */
+  var LOOKS=[
+    {shirt:'#ffcc1a',shorts:'#16612f',sock:'#ffcc1a',skin:'#c98f62',hair:'#2a1a12',style:0,keeper:false},
+    {shirt:'#e23b2e',shorts:'#f7fbf4',sock:'#e23b2e',skin:'#f1c6a0',hair:'#4a3020',style:1,keeper:false},
+    {shirt:'#7b4fe0',shorts:'#1b1440',sock:'#7b4fe0',skin:'#c98f62',hair:'#2a1a12',style:0,keeper:true},
+    {shirt:'#2f6fe0',shorts:'#f7fbf4',sock:'#2f6fe0',skin:'#8d5a3b',hair:'#1b1b1b',style:1,keeper:false}
+  ];
+  function playerSVG(L){
+    var o='#0f2a18';
+    function leg(x,bx){
+      return '<rect x="'+x+'" y="78" width="13" height="38" rx="5" fill="'+L.skin+'" stroke="'+o+'" stroke-width="2"/>'+
+             '<rect x="'+x+'" y="97" width="13" height="19" rx="4" fill="'+L.sock+'" stroke="'+o+'" stroke-width="2"/>'+
+             '<ellipse cx="'+(x+bx)+'" cy="118" rx="11" ry="5" fill="#1b1b1b"/>';
+    }
+    function arm(x1,y1,x2,y2){
+      return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+o+'" stroke-width="12" stroke-linecap="round"/>'+
+             '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+L.shirt+'" stroke-width="8.5" stroke-linecap="round"/>'+
+             '<circle cx="'+x2+'" cy="'+y2+'" r="'+(L.keeper?7:5)+'" fill="'+(L.keeper?'#f7fbf4':L.skin)+'" stroke="'+o+'" stroke-width="2"/>';
+    }
+    var hair=L.style?
+      '<circle cx="95" cy="13" r="6.5" fill="'+L.hair+'"/><circle cx="104" cy="9" r="7" fill="'+L.hair+'"/><circle cx="113" cy="14" r="6.5" fill="'+L.hair+'"/>':
+      '<path d="M90 21 Q91 6 104 8 Q117 8 117 21 Q108 13 90 21Z" fill="'+L.hair+'"/>';
+    return '<svg class="player" viewBox="0 0 200 140" aria-hidden="true">'+
+      '<ellipse cx="102" cy="121" rx="46" ry="6" fill="rgba(0,0,0,.28)"/>'+
+      '<g class="all">'+
+        arm(92,42,76,62)+
+        leg(87,8)+
+        '<g class="kleg">'+leg(106,11)+'</g>'+
+        '<rect x="82" y="66" width="44" height="22" rx="6" fill="'+L.shorts+'" stroke="'+o+'" stroke-width="2"/>'+
+        '<path d="M104 78 V88" stroke="'+o+'" stroke-width="1.6"/>'+
+        '<path d="M84 38 Q103 31 122 38 L125 70 L82 70 Z" fill="'+L.shirt+'" stroke="'+o+'" stroke-width="2" stroke-linejoin="round"/>'+
+        (L.keeper?'<text x="103" y="60" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="19" fill="#f7fbf4">1</text>':'<rect x="86" y="50" width="36" height="6" fill="rgba(255,255,255,.32)"/>')+
+        arm(114,42,130,58)+
+        '<circle cx="104" cy="23" r="13" fill="'+L.skin+'" stroke="'+o+'" stroke-width="2"/>'+hair+
+        '<circle cx="110" cy="23" r="1.9" fill="'+o+'"/>'+
+        '<path d="M106 29 q4 3 8 0" stroke="'+o+'" fill="none" stroke-width="1.6" stroke-linecap="round"/>'+
+      '</g></svg>';
+  }
+
+  var arts=[], svgs=[], legs=[], alls=[], face=[];
+  cards.forEach(function(c,i){
+    var art=c.querySelector('.art'); art.innerHTML=playerSVG(LOOKS[i]);
+    arts.push(art);
+    var s=art.querySelector('svg'); svgs.push(s);
+    legs.push(s.querySelector('.kleg')); alls.push(s.querySelector('.all'));
+    face.push(i===0?1:-1);
+    s.style.transform=face[i]<0?'scaleX(-1)':'none';
+  });
+  function setFace(i,d){ face[i]=d; svgs[i].style.transform=d<0?'scaleX(-1)':'none'; }
+  function kick(i){
+    if(reduce||!legs[i].animate) return;
+    legs[i].animate([
+      {transform:'rotate(0deg)',offset:0},{transform:'rotate(38deg)',offset:.35},
+      {transform:'rotate(-62deg)',offset:.55},{transform:'rotate(-18deg)',offset:.8},{transform:'rotate(0deg)',offset:1}
+    ],{duration:560,easing:'ease-in-out'});
+  }
+  function hop(i){
+    if(reduce||!alls[i].animate) return;
+    alls[i].animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:380,easing:'ease-out'});
+  }
+
+  /* ---------- maths ---------- */
+  function lerp(a,b,t){return a+(b-a)*t}
+  function clamp01(v){return v<0?0:v>1?1:v}
+  function easeIO(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
+  function easeOut(p){return 1-Math.pow(1-p,3)}
+  function P(x,y,r,s,o,z){return {x:x,y:y,r:r,s:s,o:o,z:z}}
+  var tilt=[-4,3.4,-2.6,4.4], offx=[0,.035,-.03,.04], offy=[0,.015,-.01,.025];
+  function pile(i,k){ return P(offx[i]*(k?1:.3), offy[i]*(k?1:.3), tilt[i]*(k?1:.8), 1-k*.014, 1, 100-k*10); }
+  function GONE(z){ return P(-1.75,0,-14,1,0,z||0); }
+  // a track is a list of timed segments; it returns the card's pose at time t (ms)
+  function track(segs){
+    return function(t){
+      var s=segs[0], i;
+      if(t>=segs[0].t0){ for(i=segs.length-1;i>=0;i--){ if(t>=segs[i].t0){ s=segs[i]; break; } } }
+      var p=clamp01((t-s.t0)/(s.t1-s.t0)), e=(s.ease||easeIO)(p), oe=s.oe?s.oe(p):e;
+      return {
+        x:lerp(s.a.x,s.b.x,e), y:lerp(s.a.y,s.b.y,e)-(s.hop?s.hop*Math.sin(Math.PI*p):0),
+        r:lerp(s.a.r,s.b.r,e), s:lerp(s.a.s,s.b.s,e), o:lerp(s.a.o,s.b.o,oe),
+        z:t>=s.t0?s.b.z:s.a.z
+      };
+    };
+  }
+
+  /* ---------- layout ---------- */
+  var cw=0,ch=0,CX=0,CY=0,BR=8;
+  function measure(){
+    cw=cards[0].offsetWidth; ch=cards[0].offsetHeight;
+    CX=cards[0].offsetLeft+cw/2; CY=cards[0].offsetTop+ch/2;
+    BR=ballEl.getBoundingClientRect().width/2||8;
+  }
+  // where the ball sits on a card's player (card-local pixels from the card centre)
+  function footLocal(i,f){
+    var a=arts[i];
+    return {x:a.offsetLeft+a.offsetWidth*(f>0?.75:.25)-cw/2, y:a.offsetTop+a.offsetHeight*.78-ch/2};
+  }
+  function toDeck(p,l){
+    var a=p.r*Math.PI/180, c=Math.cos(a), s=Math.sin(a), sx=l.x*p.s, sy=l.y*p.s;
+    return {x:CX+p.x*cw+sx*c-sy*s, y:CY+p.y*cw+sx*s+sy*c};
+  }
+
+  var ghosts=[], bghosts=[], g;
+  for(g=0;g<12;g++){ var ge=document.createElement('div'); ge.className='ghost'; deck.appendChild(ge); ghosts.push(ge); }
+  for(g=0;g<3;g++){ var be=ballEl.cloneNode(true); be.removeAttribute('id'); be.classList.add('bghost'); deck.appendChild(be); bghosts.push(be); }
+
+  function put(el,p,op){
+    el.style.transform='translate('+(p.x*cw).toFixed(1)+'px,'+(p.y*cw).toFixed(1)+'px) rotate('+p.r.toFixed(2)+'deg) scale('+p.s.toFixed(3)+')';
+    var o=op===undefined?p.o:op;
+    el.style.opacity=o; el.style.zIndex=Math.round(p.z); el.style.visibility=o<.01?'hidden':'visible';
+  }
+  function putBall(el,b,op){
+    el.style.transform='translate('+(b.x-BR).toFixed(1)+'px,'+(b.y-BR).toFixed(1)+'px) rotate('+(b.rot||0).toFixed(0)+'deg)';
+    el.style.opacity=op===undefined?(b.o===undefined?1:b.o):op; el.style.visibility='visible';
+  }
+  function hideGhosts(){
+    ghosts.forEach(function(e){e.style.visibility='hidden';});
+    bghosts.forEach(function(e){e.style.visibility='hidden';});
+  }
+
+  /* ---------- state ---------- */
+  var cur=0, anim=null, busy=false, hover=false, dwellT0=0, barShown=false;
+  function idlePose(i){ return i<cur?GONE(0):pile(i,i-cur); }
+  function renderIdle(){
+    cards.forEach(function(c,i){ put(c,idlePose(i)); c.setAttribute('aria-hidden',i===cur?'false':'true'); });
+    hideGhosts();
+    var d=toDeck(idlePose(cur),footLocal(cur,face[cur]));
+    putBall(ballEl,{x:d.x,y:d.y,rot:0,o:1});
+    cnt.textContent=cur+1;
+    live.textContent='Card '+(cur+1)+' of '+N+': '+TITLES[cur];
+  }
+
+  function start(spec){
+    spec.t0=performance.now();
+    spec.events.forEach(function(e){e.done=false;});
+    anim=spec; busy=true;
+    bar.style.transform='scaleX(0)'; barShown=false;
+  }
+
+  /* ---------- next card: slide, trail and pass ---------- */
+  function playAdvance(){
+    var a=cur, b=cur+1;
+    var BX=Math.min(.92,(deck.clientWidth/2-24+.25*cw)/cw);
+    var A0=pile(a,0); A0.z=140;
+    var fA=track([{t0:400,t1:1100,a:A0,b:P(-1.75,0,-16,1,0,140),ease:easeIO,hop:.07,oe:function(p){return clamp01((p-.55)/.45);}}]);
+    var B1=pile(b,1); B1.z=130;
+    var BXp=P(BX,0,8,1.02,1,130);
+    var fB=track([
+      {t0:0,t1:360,a:B1,b:BXp,ease:easeOut,hop:.05},
+      {t0:520,t1:1260,a:BXp,b:pile(b,0),ease:easeIO}
+    ]);
+    var tr=[{i:a,f:fA,trail:true},{i:b,f:fB,trail:true}];
+    for(var j=b+1;j<N;j++){
+      tr.push({i:j,f:track([{t0:520,t1:1260,a:pile(j,j-a),b:pile(j,j-a-1),ease:easeIO}])});
+    }
+    var tK=380, tR=700;
+    var leftA=footLocal(a,-1), rightA=footLocal(a,1), leftB=footLocal(b,-1);
+    var from0=face[a]>0?rightA:leftA;
+    var S=toDeck(fA(tK),rightA), T=toDeck(fB(tR),leftB);
+    var ball=function(t){
+      var q,e,p,d;
+      if(t<tK){
+        q=clamp01(t/200); e=easeIO(q);
+        d=toDeck(fA(t),{x:lerp(from0.x,rightA.x,e),y:lerp(from0.y,rightA.y,e)});
+        if(from0!==rightA) d.y-=Math.sin(Math.PI*q)*BR*.8;
+        return {x:d.x,y:d.y,rot:0,o:1};
+      }
+      if(t<tR){
+        p=(t-tK)/(tR-tK); e=1-Math.pow(1-p,1.7);
+        return {x:lerp(S.x,T.x,e), y:lerp(S.y,T.y,e)-Math.sin(Math.PI*p)*cw*.32, rot:p*540, o:1};
+      }
+      d=toDeck(fB(t),leftB);
+      var u=t-tR;
+      return {x:d.x, y:d.y-Math.abs(Math.sin(u*.012))*cw*.07*Math.exp(-u/160), rot:540+Math.max(0,60-u*.15), o:1};
+    };
+    start({
+      dur:1300, tr:tr, ball:ball, bw:[[tK,tR+60]],
+      events:[
+        {t:0,fn:function(){ setFace(a,1); setFace(b,-1); }},
+        {t:tK-308,fn:function(){ kick(a); }},
+        {t:tR,fn:function(){ hop(b); }}
+      ],
+      done:function(){ cur=b; renderIdle(); }
+    });
+  }
+
+  /* ---------- after the last card: gather, shuffle and re-deal ---------- */
+  function playShuffle(){
+    var d=cur, tr=[];
+    var D0=pile(d,0); D0.z=140;
+    var rightD=footLocal(d,1), leftD=footLocal(d,-1), from0=face[d]>0?rightD:leftD;
+    var S=toDeck(D0,rightD), rightF0=footLocal(0,1);
+    var jr=[9,-11,6,-8], jx=[.03,-.04,.02,-.03], jy=[.02,-.015,.01,-.02];
+    var ord=[3,1,2,0], dealT=[1000,1140,1280,1420], f0=null;
+    ord.forEach(function(i,j){
+      var z=20+j*10, segs=[];
+      if(i===d) segs.push({t0:420,t1:1000,a:D0,b:GONE(140),ease:easeIO,hop:.07,oe:function(p){return clamp01((p-.55)/.45);}});
+      var jb=P(jx[i],jy[i],jr[i],1,1,z);
+      segs.push({t0:dealT[j],t1:dealT[j]+620,a:GONE(z),b:jb,ease:easeOut,hop:.04,oe:function(p){return clamp01(p*3);}});
+      var half=j<2?-1:1;
+      var sp=P(half*.46,(j%2?.025:-.025),half*7,1,1,z);
+      segs.push({t0:2150,t1:2500,a:jb,b:sp,ease:easeOut,hop:.03});
+      var rank=N-1-i, mt=2600+rank*110;
+      var tight=P(0,0,(i%2?1.2:-1.2),1,1,50+rank*10);
+      segs.push({t0:mt,t1:mt+220,a:sp,b:tight,ease:easeIO,hop:.14});
+      segs.push({t0:3250,t1:3650,a:tight,b:pile(i,i),ease:easeIO});
+      var f=track(segs);
+      if(i===0) f0=f;
+      tr.push({i:i,f:f,trail:true});
+    });
+    var tgt=function(t){ return toDeck(f0(t),rightF0); };
+    var ball=function(t){
+      var q,e,p,dd,T,u;
+      if(t<380){
+        q=clamp01(t/200); e=easeIO(q);
+        dd=toDeck(D0,{x:lerp(from0.x,rightD.x,e),y:lerp(from0.y,rightD.y,e)});
+        if(from0!==rightD) dd.y-=Math.sin(Math.PI*q)*BR*.8;
+        return {x:dd.x,y:dd.y,rot:0,o:1};
+      }
+      if(t<900){
+        p=(t-380)/520; e=1-Math.pow(1-p,2);
+        return {x:lerp(S.x,S.x+cw*.18,e), y:lerp(S.y,S.y-ch*1.1,e), rot:p*720, o:1-clamp01((t-760)/140)};
+      }
+      if(t<3000) return {x:S.x,y:S.y-ch*1.1,rot:0,o:0};
+      if(t<3500){
+        p=(t-3000)/500; e=p*p; T=tgt(t);
+        return {x:lerp(T.x-cw*.12,T.x,e), y:lerp(T.y-ch*1.1,T.y,e), rot:p*540, o:clamp01(p*6)};
+      }
+      u=t-3500; T=tgt(t);
+      return {x:T.x, y:T.y-Math.abs(Math.sin(u*.012))*cw*.07*Math.exp(-u/150), rot:540, o:1};
+    };
+    start({
+      dur:3900, tr:tr, ball:ball, bw:[[380,900],[3000,3500]],
+      events:[
+        {t:0,fn:function(){ setFace(d,1); }},
+        {t:72,fn:function(){ kick(d); }},
+        {t:960,fn:function(){ setFace(0,1); setFace(1,-1); setFace(2,-1); setFace(3,-1); }},
+        {t:3500,fn:function(){ hop(0); }}
+      ],
+      done:function(){ cur=0; renderIdle(); }
+    });
+  }
+
+  function drawAnim(t){
+    var tm={}, gi=0, i, j, q, poses=[], x;
+    anim.tr.forEach(function(k){ tm[k.i]=k; });
+    for(i=0;i<N;i++){ poses[i]=tm[i]?tm[i].f(t):idlePose(i); put(cards[i],poses[i]); }
+    for(x=0;x<anim.tr.length;x++){
+      var k=anim.tr[x];
+      if(!k.trail) continue;
+      for(j=1;j<=3;j++){
+        if(gi>=ghosts.length) break;
+        q=k.f(t-j*55);
+        var dd=Math.abs(q.x-poses[k.i].x)+Math.abs(q.y-poses[k.i].y), el=ghosts[gi++];
+        if(dd<.05||q.o<.03){ el.style.visibility='hidden'; continue; }
+        put(el,q,q.o*(.38-.1*j)); el.style.zIndex=Math.round(poses[k.i].z)-1;
+      }
+    }
+    for(;gi<ghosts.length;gi++) ghosts[gi].style.visibility='hidden';
+    var b=anim.ball(t);
+    putBall(ballEl,b);
+    for(j=1;j<=3;j++){
+      var tt=t-j*42, inFlight=false, w;
+      for(w=0;w<anim.bw.length;w++){ if(tt>=anim.bw[w][0]&&tt<=anim.bw[w][1]) inFlight=true; }
+      var bb=anim.ball(tt);
+      if(!inFlight||b.o<.5||Math.abs(bb.x-b.x)+Math.abs(bb.y-b.y)<6) bghosts[j-1].style.visibility='hidden';
+      else putBall(bghosts[j-1],bb,(.36-.1*j)*(bb.o===undefined?1:bb.o));
+    }
+  }
+
+  function advance(){
+    if(busy||!cw) return;
+    if(reduce){
+      cur=(cur+1)%N;
+      if(cur===0){ setFace(0,1); setFace(1,-1); setFace(2,-1); setFace(3,-1); }
+      else { setFace(cur-1,1); setFace(cur,-1); }
+      renderIdle(); dwellT0=performance.now(); return;
+    }
+    if(cur<N-1) playAdvance(); else playShuffle();
+  }
+
+  function tick(now){
+    if(anim){
+      var t=now-anim.t0;
+      anim.events.forEach(function(e){ if(!e.done&&t>=e.t){ e.done=true; e.fn(); } });
+      drawAnim(Math.min(t,anim.dur));
+      if(t>=anim.dur){ var fin=anim.done; anim=null; busy=false; fin(); dwellT0=now; }
+    } else if(hover&&!busy){
+      var p=clamp01((now-dwellT0)/DWELL);
+      bar.style.transform='scaleX('+p.toFixed(3)+')'; barShown=true;
+      if(p>=1){ bar.style.transform='scaleX(0)'; barShown=false; advance(); }
+    } else if(barShown){
+      bar.style.transform='scaleX(0)'; barShown=false;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- input: hover and wait, tap, swipe, keyboard ---------- */
+  deck.addEventListener('pointerenter',function(e){ if(e.pointerType==='touch') return; hover=true; dwellT0=performance.now(); });
+  deck.addEventListener('pointerleave',function(){ hover=false; });
+  var sx=0, sy=0;
+  deck.addEventListener('pointerdown',function(e){ sx=e.clientX; sy=e.clientY; });
+  deck.addEventListener('pointerup',function(e){
+    var dx=e.clientX-sx, dy=e.clientY-sy;
+    if(e.pointerType==='touch'&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)) advance();
+  });
+  deck.addEventListener('click',function(){ advance(); });
+  deck.addEventListener('keydown',function(e){
+    if(e.code==='Enter'||e.code==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) advance(); }
+  });
+
+  function relayout(){ measure(); if(!anim) renderIdle(); }
+  measure(); renderIdle();
+  if(window.ResizeObserver) new ResizeObserver(relayout).observe(deck); else window.addEventListener('resize',relayout);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(relayout);
+  requestAnimationFrame(tick);
+})();

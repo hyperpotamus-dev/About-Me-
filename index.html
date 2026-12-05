@@ -4,40 +4,137 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Isaac, Number 1</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@500;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;700&family=Nunito:wght@500;700;800&family=Permanent+Marker&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <symbol id="ball-art" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="44" fill="#fff" stroke="#0f2a18" stroke-width="4"/>
+      <polygon points="50,34 65,45 59,63 41,63 35,45" fill="#0f2a18"/>
+      <path d="M50 34 V8 M65 45 L90 37 M59 63 L74 84 M41 63 L26 84 M35 45 L10 37" stroke="#0f2a18" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M72 18 L88 30 L80 40 L66 28 Z M20 22 L34 14 L36 28 L26 36 Z M42 90 L58 90 L62 80 L38 80 Z" fill="#0f2a18"/>
+    </symbol>
+    <symbol id="st-star" viewBox="0 0 100 100">
+      <polygon data-star="50,50,47,39,14" fill="#ffcc1a" stroke="#0f2a18" stroke-width="3" stroke-linejoin="round"/>
+      <text x="50" y="60" text-anchor="middle" font-family="Permanent Marker, Marker Felt, Comic Sans MS, cursive" font-size="27" fill="#0f2a18">No.1</text>
+    </symbol>
+    <symbol id="st-gloves" viewBox="0 0 100 100">
+      <path d="M30 90 L28 54 L15 41 Q11 34 19 32 Q26 31 32 41 L34 28 Q35 18 42 18 Q49 18 49 26 L50 14 Q51 6 58 6 Q65 6 65 14 L66 22 Q68 12 75 14 Q82 16 80 27 L81 90 Z" fill="#ffcc1a" stroke="#0f2a18" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M49 26 V50 M65 22 V50" stroke="#0f2a18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <rect x="28" y="72" width="54" height="20" rx="4" fill="#7b4fe0" stroke="#0f2a18" stroke-width="3.5"/>
+    </symbol>
+    <symbol id="st-fries" viewBox="0 0 100 100">
+      <g fill="#ffcc1a" stroke="#0f2a18" stroke-width="2.5" stroke-linejoin="round">
+        <rect x="24" y="18" width="10" height="38" rx="2" transform="rotate(-14 29 56)"/>
+        <rect x="35" y="8" width="10" height="46" rx="2" transform="rotate(-5 40 54)"/>
+        <rect x="47" y="12" width="10" height="42" rx="2" transform="rotate(3 52 54)"/>
+        <rect x="59" y="6" width="10" height="48" rx="2" transform="rotate(10 64 54)"/>
+        <rect x="69" y="18" width="10" height="36" rx="2" transform="rotate(17 74 54)"/>
+      </g>
+      <path d="M20 46 H80 L73 92 H27 Z" fill="#e23b2e" stroke="#0f2a18" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M30 62 Q50 74 70 62" stroke="#ffcc1a" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
 <header class="hero">
   <div class="wrap">
     <div>
       <p class="eyebrow">Hello, I'm</p>
-      <h1>Isaac</h1>
+      <h1><span class="nm">Isaac<svg class="doodle circ" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M30 66 C12 30 110 6 190 10 C275 14 316 40 306 76 C296 108 190 114 110 108 C46 103 14 86 20 52 C23 34 48 22 74 17"/></svg></span></h1>
       <p class="lead">I'm 13, I love football, and I play in goal. If you're shooting at me, good luck.</p>
     </div>
-    <div class="shirt" aria-hidden="true"><small>ISAAC</small><span>1</span></div>
+    <div class="shirtwrap">
+      <div class="shirt" aria-hidden="true"><small>ISAAC</small><span>1</span></div>
+      <i class="tape px" style="top:-8px;left:50%;margin-left:-45px;--tp:-4deg"></i>
+      <svg viewBox="0 0 100 100" class="sticker st-shirt" aria-hidden="true"><use href="#ball-art"/></svg>
+      <p class="note note-shir" aria-hidden="true">that's my shirt!<svg viewBox="0 0 66 38"><path d="M3 6 C26 2 52 12 62 32 M62 32 L48 30 M62 32 L60 17"/></svg></p>
+    </div>
   </div>
 </header>
 
 <main>
   <section class="facts">
     <div class="wrap">
-      <h2>About me</h2>
-      <div class="grid">
-        <div class="card"><span class="label">Age</span><span class="value">13</span><p>Old enough to dive at anyone's feet.</p></div>
-        <div class="card"><span class="label">Sport</span><span class="value">Football</span><p>My favourite thing to play and watch.</p></div>
-        <div class="card"><span class="label">Position</span><span class="value">Goalkeeper</span><p>Shirt number 1. Last line of defence.</p></div>
-        <div class="card food"><span class="label">Favourite food</span><span class="value">McDonald's</span><p>The best meal after a match.</p></div>
+      <h2><span class="hl">About me</span><svg class="scribble" viewBox="0 0 260 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C60 4 120 20 170 9 S240 8 256 12 M20 21 C80 14 150 22 230 16"/></svg></h2>
+      <div class="deckwrap">
+        <div class="deck" id="deck" tabindex="0" role="group" aria-label="Four trading cards about Isaac. Keep your mouse on them, tap, or press Enter for the next card.">
+          <article class="tcard" style="--f1:#e0a800;--f2:#fff0a6;--accent:#8a6200;--sky:#a7dcf5">
+            <i class="tape" style="--tp:-5deg;--tl:-.6em"></i>
+            <div class="tface">
+              <div class="thead"><span>Isaac · No.1</span><span>1 / 4</span></div>
+              <div class="art"></div>
+              <span class="tlabel">Age</span>
+              <span class="tvalue">13</span>
+              <p class="ttext">Old enough to dive at anyone's feet.</p>
+              <span class="tsign">Isaac</span>
+            </div>
+            <svg class="sticker" viewBox="0 0 100 100" style="--sr:12deg" aria-hidden="true"><use href="#st-star"/></svg>
+          </article>
+          <article class="tcard" style="--f1:#1f7a3d;--f2:#b6f0c8;--accent:#17652f;--sky:#ffd9a0">
+            <i class="tape" style="--tp:4deg;--tl:.9em"></i>
+            <div class="tface">
+              <div class="thead"><span>Isaac · No.1</span><span>2 / 4</span></div>
+              <div class="art"></div>
+              <span class="tlabel">Sport</span>
+              <span class="tvalue">Football</span>
+              <p class="ttext">My favourite thing to play and watch.</p>
+              <span class="tsign">Isaac</span>
+            </div>
+            <svg class="sticker" viewBox="0 0 100 100" style="--sr:-14deg" aria-hidden="true"><use href="#ball-art"/></svg>
+          </article>
+          <article class="tcard" style="--f1:#6a3fd0;--f2:#d6c8ff;--accent:#5a32b8;--sky:#c9e7ff">
+            <i class="tape" style="--tp:-3deg;--tl:-.2em"></i>
+            <div class="tface">
+              <div class="thead"><span>Isaac · No.1</span><span>3 / 4</span></div>
+              <div class="art"></div>
+              <span class="tlabel">Position</span>
+              <span class="tvalue">Goalkeeper</span>
+              <p class="ttext">Shirt number 1. Last line of defence.</p>
+              <span class="tsign">Isaac</span>
+            </div>
+            <svg class="sticker" viewBox="0 0 100 100" style="--sr:10deg" aria-hidden="true"><use href="#st-gloves"/></svg>
+          </article>
+          <article class="tcard" style="--f1:#d6342a;--f2:#ffc9c3;--accent:#c02a20;--sky:#b9e6c7">
+            <i class="tape" style="--tp:6deg;--tl:.5em"></i>
+            <div class="tface">
+              <div class="thead"><span>Isaac · No.1</span><span>4 / 4</span></div>
+              <div class="art"></div>
+              <span class="tlabel">Favourite food</span>
+              <span class="tvalue">McDonald's</span>
+              <p class="ttext">The best meal after a match.</p>
+              <span class="tsign">Isaac</span>
+            </div>
+            <svg class="sticker" viewBox="0 0 100 100" style="--sr:-9deg" aria-hidden="true"><use href="#st-fries"/></svg>
+          </article>
+          <svg class="dball" id="dball" viewBox="0 0 100 100" aria-hidden="true"><use href="#ball-art"/></svg>
+        </div>
+        <p class="note note-hint" aria-hidden="true">hover here<br>and wait a sec<svg viewBox="0 0 110 56"><path d="M4 6 C40 2 84 14 104 44 M104 44 L88 42 M104 44 L102 28"/></svg></p>
+        <div class="dwellrow">
+          <div class="dwell" aria-hidden="true"><i id="dwellBar"></i></div>
+          <p class="hint"><span class="h-mouse">keep your mouse on the cards for the next one</span><span class="h-touch">tap or swipe the cards for the next one</span> &nbsp;<b id="cnt">1</b> / 4</p>
+        </div>
+        <span class="sr" id="deckLive" aria-live="polite"></span>
       </div>
     </div>
   </section>
 
   <section class="game">
     <div class="wrap">
-      <h2>Free kick challenge</h2>
+      <h2>Free kick challenge<svg class="scribble y" viewBox="0 0 260 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C60 6 130 20 180 10 S236 9 256 13"/></svg></h2>
+      <p class="note note-game" aria-hidden="true">try to beat me!<svg viewBox="0 0 62 56"><path d="M56 4 C34 6 28 30 34 50 M34 50 L26 36 M34 50 L44 40"/></svg></p>
       <p class="intro">Beat the wall and the keeper. Aim with the yellow square in the aim box: in the middle the ball goes straight ahead, left or right bends it that way, and up or down changes the height. Use the camera buttons to turn and change what straight ahead is. Then hold <kbd>Space</kbd> to build power and let go to shoot. Too much power and the ball flies over the bar.</p>
+      <div class="stagewrap">
+        <i class="tape px" style="top:-12px;left:-18px;--tp:-36deg"></i>
+        <i class="tape px" style="top:-12px;right:-12px;--tp:34deg"></i>
       <div class="stage" id="stage">
         <canvas id="pitch" tabindex="0" aria-label="Free kick game. Use the aim box to aim, turn the camera to change straight ahead, hold Space to power up, release to shoot."></canvas>
         <div class="camblock">
@@ -68,6 +165,7 @@
           <p>or hold <kbd>Space</kbd>, then let go</p>
         </div>
       </div>
+      </div>
 
       <div class="score">
         <span>Goals<b id="goals">0</b></span>
@@ -80,7 +178,17 @@
   </section>
 </main>
 
-<footer><div class="wrap">Thanks for visiting my page!</div></footer>
+<footer>
+  <div class="wrap">
+    <svg class="fdoodle" viewBox="0 0 220 110" aria-hidden="true">
+      <path d="M22 102 V30 Q22 22 30 22 H192 Q200 22 200 30 V102"/>
+      <path d="M44 24 V100 M66 24 V100 M88 24 V100 M110 24 V100 M132 24 V100 M154 24 V100 M176 24 V100 M24 46 H198 M24 68 H198 M24 88 H198" opacity=".35" stroke-width="2"/>
+      <circle cx="132" cy="90" r="10" fill="#0f2a18"/><path d="M132 83 L138 88 L136 95 L128 95 L126 88 Z" stroke-width="2"/>
+      <path d="M98 88 h18 M92 96 h20 M100 80 h12" stroke-width="2.4"/>
+    </svg>
+    <p class="sign">Thanks for stopping by!<br>Go on, have another shot &uarr;</p>
+  </div>
+</footer>
 
 <script src="script.js"></script>
 </body>
