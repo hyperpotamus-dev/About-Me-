@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Isaac, Number 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Hello, I'm</p>
+      <h1>Isaac</h1>
+      <p class="lead">I'm 13, I love football, and I play in goal. If you're shooting at me, good luck.</p>
+    </div>
+    <div class="shirt" aria-hidden="true"><small>ISAAC</small><span>1</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="facts">
+    <div class="wrap">
+      <h2>About me</h2>
+      <div class="grid">
+        <div class="card"><span class="label">Age</span><span class="value">13</span><p>Old enough to dive at anyone's feet.</p></div>
+        <div class="card"><span class="label">Sport</span><span class="value">Football</span><p>My favourite thing to play and watch.</p></div>
+        <div class="card"><span class="label">Position</span><span class="value">Goalkeeper</span><p>Shirt number 1. Last line of defence.</p></div>
+        <div class="card food"><span class="label">Favourite food</span><span class="value">McDonald's</span><p>The best meal after a match.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="game">
+    <div class="wrap">
+      <h2>Free kick challenge</h2>
+      <p class="intro">Beat the wall and the keeper. Aim with the yellow square in the aim box: in the middle the ball goes straight ahead, left or right bends it that way, and up or down changes the height. Use the camera buttons to turn and change what straight ahead is. Then hold <kbd>Space</kbd> to build power and let go to shoot. Too much power and the ball flies over the bar.</p>
+      <div class="stage" id="stage">
+        <canvas id="pitch" tabindex="0" aria-label="Free kick game. Use the aim box to aim, turn the camera to change straight ahead, hold Space to power up, release to shoot."></canvas>
+        <div class="camblock">
+          <button type="button" class="cambtn" id="camL" aria-label="Turn camera left">◀</button>
+          <span>Camera</span>
+          <button type="button" class="cambtn" id="camR" aria-label="Turn camera right">▶</button>
+        </div>
+        <div class="tophud">
+          <div class="pill" id="kickinfo">Central · 20 yards · 4 in the wall</div>
+          <div class="pill">Goals <b id="miniGoals">0</b> of <b id="miniShots">0</b></div>
+        </div>
+        <div class="result" id="result" aria-live="polite"><strong id="resTitle"></strong><span id="resSub"></span></div>
+        <div class="padblock">
+          <div class="pad" id="pad" aria-label="Aim box. The middle shoots straight ahead. Drag the square left or right to bend the ball that way, up to aim higher, down to aim lower. Arrow keys also work.">
+            <span class="lbl lt">HIGH</span><span class="lbl lb">LOW</span>
+            <span class="lbl ll">◀</span><span class="lbl lr">▶</span>
+            <div class="knob" id="knob"></div>
+          </div>
+          <div class="padtext">
+            <span class="label">Aim box</span>
+            <span class="val" id="curveVal">Straight ahead</span>
+            <span class="val" id="liftVal">Middle height</span>
+            <button type="button" id="centreBtn">Centre the square</button>
+          </div>
+        </div>
+        <div class="shootblock">
+          <button type="button" id="shootBtn">Hold to shoot</button>
+          <p>or hold <kbd>Space</kbd>, then let go</p>
+        </div>
+      </div>
+
+      <div class="score">
+        <span>Goals<b id="goals">0</b></span>
+        <span>Shots<b id="shots">0</b></span>
+        <span>Streak<b id="streak">0</b></span>
+        <span>Best streak<b id="best">0</b></span>
+      </div>
+      <p class="tip">Tip: the circle shows where the ball will end up and the dots show its path. With the square in the middle the ball goes straight ahead, so turn the camera to pick what straight ahead means. Arrow keys move the square, and <kbd>A</kbd> and <kbd>D</kbd> turn the camera.</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Thanks for visiting my page!</div></footer>
+
+<script src="script.js"></script>
+</body>
+</html>
